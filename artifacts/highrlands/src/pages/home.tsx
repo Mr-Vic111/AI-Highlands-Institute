@@ -340,80 +340,181 @@ type QA = {
 };
 
 const KNOWLEDGE: { pattern: RegExp; response: string; followUps: string[] }[] = [
+  // Greetings
   {
-    pattern: /what.*higherland|who.*higherland|about.*higherland|tell me about/i,
-    response: "HigherLand is a cutting-edge AI learning institute built on a simple belief — everyone deserves to understand artificial intelligence. We've built a 30-day certified program developed in partnership with Circula Competitions, drawing on curriculum from industry leaders like Google, Udemy, and Udacity. Think of us as your launchpad on the road to AI freedom.",
-    followUps: ["Who is this program for?", "What will I learn?", "How do I get certified?"],
+    pattern: /^(hi|hello|hey|good (morning|afternoon|evening)|howdy|sup|hiya|greetings)[\s!?.]*$/i,
+    response: "Hello! Welcome to HigherLand — the road to AI freedom. I'm your personal guide and I know everything about this institute, the programs, and how to get you started. What would you like to explore first?",
+    followUps: ["What is HigherLand?", "What will I learn?", "How do I register?"],
   },
+  // What is HigherLand
   {
-    pattern: /who.*for|right.*for me|beginner|experience|background/i,
-    response: "HigherLand is designed for everyone — whether you're a complete beginner, a professional wanting to future-proof your career, or a business owner looking to leverage AI. You don't need a technical background. Our curriculum meets you where you are and takes you somewhere powerful.",
-    followUps: ["What does the program cover?", "How long does it take?", "Tell me about the certification"],
+    pattern: /what.*higherland|who.*higherland|about.*higherland|tell me about|what is this|overview|introduce|explain.*site/i,
+    response: "HigherLand is a prestigious AI learning institute with one mission: make artificial intelligence accessible to everyone. In just 30 days, we take you from curious to certified — using world-class curriculum from Google, Udemy, Udacity, and other leaders, all structured into a focused, distance-learning journey. We were developed in partnership with Circula Competitions and built around the belief that AI literacy is the most important skill of our generation. This is your road to AI freedom.",
+    followUps: ["Who is this for?", "What does the program cover?", "How does certification work?"],
   },
+  // Who is it for
   {
-    pattern: /program|long|duration|month|days|how long/i,
-    response: "The Foundation Program runs for exactly 30 days. It's designed to be intensive but manageable — structured daily learning that fits around your life. In one month you'll go from curious to certified. After that, the door opens to our Advanced Programs for those who want to go deeper.",
-    followUps: ["What do I study each day?", "What is the certification?", "Tell me about advanced programs"],
+    pattern: /who.*for|right.*for me|beginner|no experience|no tech|non-technical|anyone|everybody|background|qualification|prerequisite/i,
+    response: "HigherLand is built for everyone — truly. Whether you're a complete beginner who has never written a line of code, a working professional who wants to stay ahead of the AI curve, a student preparing for a future-ready career, or a business owner looking to leverage AI tools — you belong here. No technical background is required. Our curriculum starts from the very beginning and builds you up methodically in 30 days.",
+    followUps: ["What will I actually learn?", "How is the learning structured?", "How do I sign up?"],
   },
+  // Program duration
   {
-    pattern: /learn|teach|curriculum|course|study|cover|topic/i,
-    response: "Over 30 days you'll cover the full AI fundamentals stack: how AI and machine learning actually work, practical AI tools you can use today, prompt engineering, AI ethics and responsible use, and real-world applications across industries. The curriculum is curated from Google, Udemy, Udacity and other top platforms — you're getting the best content, organized into a clear learning path.",
-    followUps: ["How is learning structured?", "Who teaches the courses?", "What certificate do I receive?"],
+    pattern: /how long|duration|month|30 day|thirty day|time.*take|length|weeks|program.*long/i,
+    response: "The HigherLand Foundation Program is exactly 30 days long — one month of focused, structured learning. It's designed to be intensive but not overwhelming. You set your own daily study hours to fit around your life. By day 30, you'll have completed the full AI fundamentals curriculum, passed your assessments, and earned your official certification. After that, advanced programs continue the journey.",
+    followUps: ["How many hours per day?", "What do I study?", "What is the certification?"],
   },
+  // Daily commitment / hours
   {
-    pattern: /distance|online|remote|flexible|study|schedule|pace/i,
-    response: "HigherLand is built for real life. All learning is distance-based — you access your materials online, study at your own pace, and fit it around your existing schedule. No commuting, no rigid class times. But you're never alone: we run live instructor conferences throughout the program so you get real human support and guidance whenever you need it.",
-    followUps: ["What are the instructor conferences?", "How long are the sessions?", "How do I register?"],
+    pattern: /hours|per day|daily|how much time|time commitment|schedule|how many hours/i,
+    response: "HigherLand is designed around real life. There's no fixed daily hour requirement — the program is self-paced, so you decide when and how long you study each day. Most learners find that 1–2 hours a day is enough to complete everything comfortably in 30 days. You can go faster if you're ambitious, or pace yourself more — as long as you complete the program within the cohort window, you're on track.",
+    followUps: ["When are the live sessions?", "What will I learn?", "How do I register?"],
   },
+  // What you learn / curriculum topics
   {
-    pattern: /conference|instructor|live|session|mentor|support/i,
-    response: "The live conferences are one of HigherLand's most valued features. Throughout your 30-day journey, you join live sessions with expert instructors — these aren't pre-recorded videos. You can ask questions in real time, work through challenging concepts together, and get personalized guidance. It's the human connection that makes the difference between learning and truly understanding.",
-    followUps: ["How often are conferences held?", "What will I learn?", "How do I register?"],
+    pattern: /what.*learn|what.*study|what.*cover|curriculum|course content|topic|subject|module|lesson|teach|material/i,
+    response: "The 30-day curriculum covers the full AI fundamentals landscape:\n\n• How AI and machine learning actually work — the concepts behind the technology\n• Practical AI tools you can use right now in any field\n• Prompt engineering — how to communicate with AI systems effectively\n• AI for productivity and workflow automation\n• AI ethics, bias, and responsible use\n• Real-world AI applications across business, health, education, and creative industries\n• Introduction to AI development pathways\n\nAll of this is drawn from curriculum by Google, Udemy, Udacity, and other industry leaders — then organized into HigherLand's unique 30-day learning path.",
+    followUps: ["How is the learning structured?", "Who teaches the courses?", "What certification do I get?"],
   },
+  // Distance learning / online / flexible
   {
-    pattern: /certif|certificate|credential|recognition|badge/i,
-    response: "Upon completing the 30-day program, you earn an official HigherLand AI Certification. It's backed by our partnership with Circula Competitions and endorsed by our curriculum partners. The certification validates that you've mastered AI fundamentals and are ready for advanced study or real-world application. It's your proof — and your passport to the next level.",
-    followUps: ["What comes after certification?", "Tell me about advanced programs", "How do I enroll?"],
+    pattern: /distance|online|remote|flexible|self-paced|virtual|anywhere|location|from home|work from/i,
+    response: "HigherLand is entirely distance-based — built for the modern learner who needs flexibility. All your course materials, videos, readings, and assessments are available online, accessible from any device, anywhere in the world. You log in when it suits you, study at your own pace, and move through the modules on your schedule. There are no mandatory fixed class times — except for the optional live instructor conferences, which you can attend or catch up on afterward.",
+    followUps: ["What are the live conferences?", "What technology do I need?", "How do I enroll?"],
   },
+  // Conferences / live sessions / instructors
   {
-    pattern: /advanced|next|after certif|specializ|level up|go deeper/i,
-    response: "Once you're certified, the Advanced Programs open up — these are deeper specializations you can pursue at your own pace. We're developing tracks in AI Development, Machine Learning, AI for Business, and AI Ethics Leadership. Foundation is the gateway; the advanced programs are where you build real, deployable skills that transform careers.",
-    followUps: ["How do I get to the advanced programs?", "How do I register for Foundation?", "What partners power the curriculum?"],
+    pattern: /conference|instructor|live.*session|live.*class|mentor|support|teacher|tutor|human|1-on-1|one on one|interact/i,
+    response: "The live instructor conferences are one of the things that sets HigherLand apart. Throughout your 30-day program, you have access to scheduled live sessions with expert instructors. These are real-time, interactive sessions — not pre-recorded videos. You can ask questions directly, work through challenging topics, share your progress, and get personalized feedback. Think of it as your support system: you're learning independently, but you're never truly alone on the journey.",
+    followUps: ["How often are conferences held?", "What happens if I miss a session?", "What will I learn?"],
   },
+  // Conference frequency
   {
-    pattern: /partner|google|udemy|udacity|circula|curriculum.*from|who.*made/i,
-    response: "HigherLand's curriculum is powered by the world's best AI educators. We partner with Google, Udemy, Udacity, and other leading platforms to bring you industry-standard content — then we organize and structure it into our unique 30-day path. The institute itself was developed in collaboration with Circula Competitions, ensuring academic rigour and real-world relevance.",
-    followUps: ["What will I learn from these partners?", "How long is the program?", "How do I sign up?"],
+    pattern: /how often|frequency|how many.*session|weekly|conference.*schedule|miss.*session|catch up/i,
+    response: "Instructor conferences are scheduled regularly throughout the 30-day program — typically weekly, with additional sessions available during key learning milestones. If you miss a live session, recordings are made available so you can catch up at your own pace. The goal is to make sure every learner has support no matter their timezone or schedule.",
+    followUps: ["What will I learn in the conferences?", "Is the program fully online?", "How do I register?"],
   },
+  // Certification
   {
-    pattern: /register|enroll|sign up|join|how.*start|get started|apply/i,
-    response: "Registering takes just a few minutes! Click the 'Register Now' button anywhere on the site, or head straight to our enrollment form. You'll fill in your details, confirm your spot, and receive all the information you need to begin your 30-day journey. Don't wait — cohort sizes are limited to ensure every learner gets proper support.",
+    pattern: /certif|certificate|credential|badge|recognised|recognized|accredit|qualification|proof|diploma/i,
+    response: "Upon completing the 30-day program, you receive the official HigherLand AI Certification — a recognized credential backed by our partnership with Circula Competitions and endorsed by our curriculum partners. The certification demonstrates that you've mastered AI fundamentals: the concepts, tools, ethics, and real-world applications. It's more than a badge — it's your verified proof of capability, and the key that unlocks HigherLand's Advanced Programs.",
+    followUps: ["What can I do with the certification?", "What comes after?", "How do I register?"],
+  },
+  // What to do with certification / career outcomes
+  {
+    pattern: /career|job|work|opportunity|outcome|after.*certif|what.*do.*with|value|benefit|why.*certif|use.*certif/i,
+    response: "Your HigherLand AI Certification opens real doors. In today's world, AI literacy is rapidly becoming a baseline expectation across industries — from business and finance to healthcare, education, and the creative fields. With your certification you'll be able to: apply AI tools confidently in your current job, position yourself for emerging AI-adjacent roles, demonstrate genuine competency to employers, and qualify for HigherLand's Advanced Programs where you build even deeper, more specialized skills.",
+    followUps: ["Tell me about advanced programs", "What will I learn in the foundation?", "How do I enroll?"],
+  },
+  // Advanced programs
+  {
+    pattern: /advanced|next.*level|specializ|after.*foundation|deeper|level.*up|go.*deeper|post.*certif|continue|what.*next/i,
+    response: "Advanced Programs are HigherLand's next chapter — available exclusively to Foundation graduates. These are deeper, more specialized tracks for learners who want to go beyond fundamentals and build real technical skills. Programs in development include:\n\n• AI Development — build and deploy AI-powered tools\n• Machine Learning — understand and work with ML models\n• AI for Business — strategy, implementation, and leadership\n• AI Ethics & Policy — governance and responsible AI leadership\n\nThe Foundation Program is your gateway. Complete it, earn your certification, and the advanced journey begins.",
+    followUps: ["How do I get started?", "How long is the foundation?", "What partners power this?"],
+  },
+  // Partners
+  {
+    pattern: /partner|google|udemy|udacity|circula|curriculum.*from|powered by|backed by|who.*made|developed.*with|collaboration/i,
+    response: "HigherLand's curriculum is powered by the world's most respected AI educators:\n\n• Google — industry-leading AI and machine learning content\n• Udemy — practical, skills-focused AI courses\n• Udacity — nanodegree-level AI curriculum\n• Other top platforms — carefully selected for quality and relevance\n\nThe institute itself was developed in partnership with Circula Competitions — bringing academic structure, rigour, and real-world alignment to everything we do. You're not getting one platform's take on AI. You're getting the best of all of them, organized into a single clear path.",
+    followUps: ["What topics do I cover?", "How is it structured?", "How do I sign up?"],
+  },
+  // Circula Competitions specifically
+  {
+    pattern: /circula|competition|partner.*org|who.*built|who.*founded|who.*behind/i,
+    response: "HigherLand was developed in partnership with Circula Competitions — an organization dedicated to building real-world learning experiences and structured academic programs. Their involvement brings credibility, structure, and a competitive spirit to the HigherLand experience. It means the program isn't just content — it's a properly designed educational journey built to produce real outcomes.",
+    followUps: ["Tell me about the certification", "What will I learn?", "How do I register?"],
+  },
+  // How it works / steps / process / journey
+  {
+    pattern: /how.*work|step|process|journey|path|structure|overview.*program|flow|what.*happen|walk me through/i,
+    response: "The HigherLand journey has three clear stages:\n\n1. Enroll & Learn — You register, get full access to your online learning materials, and begin studying at your own pace. The curriculum is organized into clear modules covering every AI fundamental.\n\n2. Attend Conferences — Throughout the 30 days, join live instructor-led sessions. Ask questions, get guidance, and connect with fellow learners. You're supported every step of the way.\n\n3. Get Certified — Complete the program, pass your assessments, and receive your official HigherLand AI Certification. You're now ready for the world — or our Advanced Programs.\n\nIt's that structured, and that achievable.",
+    followUps: ["What will I study?", "Who are the instructors?", "How do I register?"],
+  },
+  // Technology / devices / requirements
+  {
+    pattern: /device|laptop|computer|phone|tech.*need|require|internet|browser|software|app|download|install/i,
+    response: "All you need to learn with HigherLand is an internet connection and a device — laptop, desktop, or tablet. The entire program runs in your browser, so there's nothing to install. Your learning materials, live sessions, and assessments are all accessible from the same online portal. We've kept the technical barrier as low as possible so nothing stands between you and your AI journey.",
+    followUps: ["How does distance learning work?", "What will I study?", "How do I register?"],
+  },
+  // Cost / price / fee / affordable
+  {
+    pattern: /cost|price|fee|pay|how much|afford|cheap|expensive|value|worth|free|discount|scholarship/i,
+    response: "For full pricing and payment options, our registration form has all the details — we've structured it to make HigherLand as accessible as possible. What I can say is this: an AI certification in 2025 is not a luxury, it's a career investment. The skills you gain in 30 days have the potential to transform your professional value for years. Click 'Register Now' to see current enrollment options and secure your spot.",
+    followUps: ["How do I register?", "What do I get?", "Tell me about the certification"],
+  },
+  // Registration / how to sign up
+  {
+    pattern: /register|enroll|sign up|join|how.*start|get started|apply|form|link|button/i,
+    response: "Registering for HigherLand takes just a few minutes. Click any 'Register Now' or 'Start Your Journey' button on this page — they'll take you directly to our enrollment form. Fill in your details, confirm your spot, and you'll receive everything you need to begin your 30-day AI journey. Cohort sizes are intentionally kept small to ensure every learner gets proper instructor support, so don't wait too long.",
     followUps: ["What happens after I register?", "How long is the program?", "What will I learn?"],
   },
+  // After registration / what happens next
   {
-    pattern: /cost|price|fee|pay|free|afford/i,
-    response: "For full pricing details, please visit our registration form or reach out to us directly — we offer flexible options to make HigherLand accessible. The form has everything you need to make an informed decision. What I can tell you is that the value of an AI certification in today's world far exceeds the investment.",
-    followUps: ["How do I register?", "What do I get for my investment?", "Tell me about the certification"],
+    pattern: /after.*register|after.*enroll|what.*happen|next step|confirmation|when.*start|start date|cohort|intake/i,
+    response: "After you register, you'll receive a confirmation and all the onboarding details by email. You'll get access to the learner portal, your curriculum outline, and the schedule for your first instructor conference. Your 30-day journey begins from your cohort start date. Everything is clearly laid out — you just show up and start learning. We make the beginning as smooth as possible so nothing slows your momentum.",
+    followUps: ["How is the learning structured?", "What will I study?", "Tell me about the conferences"],
+  },
+  // Community / other learners / cohort
+  {
+    pattern: /community|other.*learner|cohort|classmate|peer|group|network|together|alone/i,
+    response: "You won't be learning in isolation. HigherLand brings together a cohort of learners who start the program together — creating a real sense of community and shared momentum. You'll interact with fellow learners during live instructor conferences, share insights, and motivate each other through the 30-day journey. It's the distance learning advantage: flexibility and independence, but with a genuine community around you.",
+    followUps: ["Tell me about the live sessions", "How does the program work?", "How do I register?"],
+  },
+  // What makes HigherLand different / unique / special
+  {
+    pattern: /different|unique|special|stand out|better than|why.*higherland|why.*choose|why not|compared|advantage|best/i,
+    response: "Several things make HigherLand genuinely different:\n\n• Speed with depth — 30 days is short but the curriculum is comprehensive, curated from the world's best platforms\n• Human support — live instructor conferences mean real guidance, not just videos\n• Partnership credibility — built with Circula Competitions and backed by Google, Udemy, Udacity\n• Clear pathway — Foundation certification leads directly to structured Advanced Programs\n• Distance-first design — built for real life, not rigid classroom schedules\n• Accessibility — no technical background required, no location barriers\n\nWe're not another online course. We're a structured institute with a clear outcome: your AI certification.",
+    followUps: ["What will I learn?", "How does certification work?", "How do I register?"],
+  },
+  // AI tools / practical tools
+  {
+    pattern: /tools|practical|real.*world|use.*today|apply|hands.on|project|exercise|practice/i,
+    response: "HigherLand is built around practical application, not just theory. You'll learn to use real AI tools that are transforming industries right now — from AI writing and content tools to automation platforms, image generation, productivity AI, and the foundational concepts behind tools like ChatGPT, Copilot, and others. By the end of 30 days, you won't just understand AI — you'll be using it. That's the HigherLand difference.",
+    followUps: ["What else does the curriculum cover?", "How does certification work?", "How do I register?"],
+  },
+  // Language / English
+  {
+    pattern: /language|english|taught in|instruction.*language|translate|french|spanish/i,
+    response: "HigherLand's program is currently delivered in English. The curriculum materials, instructor conferences, and assessments are all in English. We're working on expanding language support in future cohorts to reach more learners worldwide — because AI freedom should have no language barriers.",
+    followUps: ["How does distance learning work?", "What will I learn?", "How do I register?"],
+  },
+  // Support / help / stuck / questions
+  {
+    pattern: /stuck|help|question|support.*team|contact|reach.*out|problem|issue|assistance/i,
+    response: "If you ever get stuck or have questions, HigherLand has multiple layers of support. During the program, the live instructor conferences are your primary go-to — bring any question, any confusion, and the instructors will work through it with you. Between sessions, you can reach the team through the registration form, and fellow cohort learners are often a great resource too. You are never left to figure things out alone.",
+    followUps: ["Tell me about the instructor conferences", "How does the program work?", "How do I register?"],
+  },
+  // Thank you / nice
+  {
+    pattern: /thank|thanks|great|awesome|perfect|amazing|helpful|love it|wow/i,
+    response: "You're very welcome! That's exactly what I'm here for. If you have any other questions about HigherLand — the program, the curriculum, the certification, or how to get started — just ask. And when you're ready, click 'Register Now' to secure your spot. Your AI journey starts with one step.",
+    followUps: ["How do I register?", "Tell me about advanced programs", "What will I learn?"],
   },
 ];
 
 const getResponse = (text: string): QA => {
-  const match = KNOWLEDGE.find(k => k.pattern.test(text));
+  const lower = text.toLowerCase().trim();
+  const match = KNOWLEDGE.find(k => k.pattern.test(lower));
   if (match) return { response: match.response, followUps: match.followUps };
   return {
-    response: "That's a great question — and honestly, the best way to get the full picture is to explore the sections on this page, or jump straight into registration where our team can answer any specifics. Is there something particular about the program, curriculum, or certification I can help clarify?",
-    followUps: ["Tell me about HigherLand", "What will I learn?", "How do I register?"],
+    response: "That's a thoughtful question. I want to make sure I give you the most accurate answer — for anything very specific, our registration form connects you directly with the HigherLand team who can help. In the meantime, is there something about the program structure, curriculum, certification, or how to register that I can walk you through?",
+    followUps: ["Walk me through the program", "What will I learn?", "How do I register?"],
   };
 };
 
 const STARTER_PROMPTS = [
-  { label: "What is HigherLand?", icon: "?" },
-  { label: "Who is this program for?", icon: "?" },
-  { label: "Walk me through the journey", icon: "?" },
-  { label: "What will I learn?", icon: "?" },
-  { label: "How does the certification work?", icon: "?" },
-  { label: "Tell me about the partners", icon: "?" },
-  { label: "How do I register?", icon: "?" },
+  { label: "What is HigherLand?" },
+  { label: "Who is this program for?" },
+  { label: "Walk me through the journey" },
+  { label: "What will I learn?" },
+  { label: "How is it structured?" },
+  { label: "Tell me about the certification" },
+  { label: "What makes HigherLand different?" },
+  { label: "Tell me about the partners" },
+  { label: "What tools will I use?" },
+  { label: "How do I register?" },
+  { label: "What happens after I register?" },
+  { label: "Tell me about advanced programs" },
 ];
 
 const AIAssistant = () => {
