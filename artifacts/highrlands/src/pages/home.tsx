@@ -1,10 +1,10 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Send, ChevronRight, CheckCircle, PlayCircle, BookOpen, GraduationCap, ArrowRight } from 'lucide-react';
+import { Send, ChevronRight, CheckCircle, PlayCircle, BookOpen, GraduationCap, ArrowRight, Sparkles, Bot } from 'lucide-react';
 
 const JotFormLink = "https://form.jotform.com/261587635271060";
 
@@ -284,134 +284,363 @@ const Partners = () => {
   );
 };
 
-const AIAssistant = () => {
-  const [messages, setMessages] = useState<{ role: 'user' | 'assistant', text: string }[]>([
-    { role: 'assistant', text: "Welcome to HigherLand. I'm your AI guide. How can I help you start your journey to AI freedom today?" }
-  ]);
-  const [input, setInput] = useState("");
-  const scrollRef = useRef<HTMLDivElement>(null);
+// Typing dots animation component
+const TypingDots = () => (
+  <div className="flex items-center gap-1.5 px-4 py-3">
+    {[0, 1, 2].map((i) => (
+      <motion.span
+        key={i}
+        className="w-2 h-2 rounded-full bg-primary/70 block"
+        animate={{ y: [0, -6, 0], opacity: [0.4, 1, 0.4] }}
+        transition={{ duration: 0.8, repeat: Infinity, delay: i * 0.18, ease: "easeInOut" }}
+      />
+    ))}
+  </div>
+);
+
+// Animated text that types itself out character by character
+const TypewriterText = ({ text, onDone }: { text: string; onDone?: () => void }) => {
+  const [displayed, setDisplayed] = useState("");
+  const [done, setDone] = useState(false);
 
   useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-    }
-  }, [messages]);
-
-  const handleSend = (text: string) => {
-    if (!text.trim()) return;
-    
-    // Add user message
-    setMessages(prev => [...prev, { role: 'user', text }]);
-    setInput("");
-
-    // Simulate thinking delay
-    setTimeout(() => {
-      const lowerText = text.toLowerCase();
-      let response = "Great question! For more details, feel free to reach out through our registration form or explore the sections above. I'm here to help guide your HigherLand AI journey.";
-      
-      if (lowerText.match(/program|long|duration|month/)) {
-        response = "The HigherLand AI Fundamentals Program spans just 30 days — a focused, intensive journey designed to take you from AI curious to AI certified. After completion, you can advance into our specialized programs.";
-      } else if (lowerText.match(/learn|teach|curriculum|course/)) {
-        response = "You'll learn the core fundamentals of artificial intelligence: how AI systems work, practical AI tools, prompt engineering, AI ethics, and real-world applications. Curriculum is curated from leading platforms including Google, Udemy, and Udacity.";
-      } else if (lowerText.match(/distance|online|remote|learning/)) {
-        response = "HigherLand uses a flexible distance learning model — study at your own pace from anywhere in the world. You'll also have access to live instructor conferences for guided support, Q&A, and mentorship throughout your journey.";
-      } else if (lowerText.match(/certif/)) {
-        response = "Upon completing the 30-day program, you receive an official HigherLand AI Certification — recognized by our partner institutions. It validates your foundational AI knowledge and opens the door to our advanced programs.";
-      } else if (lowerText.match(/register|enroll|sign up|join/)) {
-        response = "Registration is simple! Click the 'Register Now' button on the site or visit: https://form.jotform.com/261587635271060 — the form takes just a few minutes and secures your place in the next cohort.";
-      } else if (lowerText.match(/partner|google|udemy|udacity|circula/)) {
-        response = "HigherLand was developed in partnership with Circula Competitions and draws curriculum from world-class leaders including Google, Udemy, Udacity, and other top AI educators. You get the best of structured learning and real industry knowledge.";
-      } else if (lowerText.match(/advanced|next|after/)) {
-        response = "After earning your HigherLand AI Certification, you can enroll in our Advanced Programs — deeper specializations covering AI development, machine learning, AI for business, and more. The foundation program is your gateway.";
-      } else if (lowerText.match(/conference|instructor|live|session/)) {
-        response = "Throughout your 30-day journey, you'll have access to live instructor conferences. These sessions are designed to reinforce your learning, answer questions, and provide mentorship — so you're never alone on your AI journey.";
+    setDisplayed("");
+    setDone(false);
+    let i = 0;
+    const interval = setInterval(() => {
+      i++;
+      setDisplayed(text.slice(0, i));
+      if (i >= text.length) {
+        clearInterval(interval);
+        setDone(true);
+        onDone?.();
       }
-
-      setMessages(prev => [...prev, { role: 'assistant', text: response }]);
-    }, 600);
-  };
-
-  const prompts = [
-    "How long is the program?",
-    "What will I learn?",
-    "How does distance learning work?",
-    "What is the certification?",
-    "How do I register?",
-    "Who are the curriculum partners?",
-    "Tell me about advanced programs"
-  ];
+    }, 18);
+    return () => clearInterval(interval);
+  }, [text]);
 
   return (
-    <section id="assistant" className="py-24 md:py-32 bg-background border-t border-border">
-      <div className="container mx-auto px-4 md:px-6">
-        <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-5xl font-bold mb-4 text-white">Ask Our AI Assistant</h2>
-            <p className="text-muted-foreground">Experience the technology you'll be learning to build.</p>
+    <span>
+      {displayed}
+      {!done && <span className="inline-block w-[2px] h-[1em] bg-primary/80 ml-0.5 align-middle animate-pulse" />}
+    </span>
+  );
+};
+
+type Message = {
+  role: 'user' | 'assistant';
+  text: string;
+  id: number;
+  animate?: boolean;
+};
+
+type QA = {
+  response: string;
+  followUps: string[];
+};
+
+const KNOWLEDGE: { pattern: RegExp; response: string; followUps: string[] }[] = [
+  {
+    pattern: /what.*higherland|who.*higherland|about.*higherland|tell me about/i,
+    response: "HigherLand is a cutting-edge AI learning institute built on a simple belief — everyone deserves to understand artificial intelligence. We've built a 30-day certified program developed in partnership with Circula Competitions, drawing on curriculum from industry leaders like Google, Udemy, and Udacity. Think of us as your launchpad on the road to AI freedom.",
+    followUps: ["Who is this program for?", "What will I learn?", "How do I get certified?"],
+  },
+  {
+    pattern: /who.*for|right.*for me|beginner|experience|background/i,
+    response: "HigherLand is designed for everyone — whether you're a complete beginner, a professional wanting to future-proof your career, or a business owner looking to leverage AI. You don't need a technical background. Our curriculum meets you where you are and takes you somewhere powerful.",
+    followUps: ["What does the program cover?", "How long does it take?", "Tell me about the certification"],
+  },
+  {
+    pattern: /program|long|duration|month|days|how long/i,
+    response: "The Foundation Program runs for exactly 30 days. It's designed to be intensive but manageable — structured daily learning that fits around your life. In one month you'll go from curious to certified. After that, the door opens to our Advanced Programs for those who want to go deeper.",
+    followUps: ["What do I study each day?", "What is the certification?", "Tell me about advanced programs"],
+  },
+  {
+    pattern: /learn|teach|curriculum|course|study|cover|topic/i,
+    response: "Over 30 days you'll cover the full AI fundamentals stack: how AI and machine learning actually work, practical AI tools you can use today, prompt engineering, AI ethics and responsible use, and real-world applications across industries. The curriculum is curated from Google, Udemy, Udacity and other top platforms — you're getting the best content, organized into a clear learning path.",
+    followUps: ["How is learning structured?", "Who teaches the courses?", "What certificate do I receive?"],
+  },
+  {
+    pattern: /distance|online|remote|flexible|study|schedule|pace/i,
+    response: "HigherLand is built for real life. All learning is distance-based — you access your materials online, study at your own pace, and fit it around your existing schedule. No commuting, no rigid class times. But you're never alone: we run live instructor conferences throughout the program so you get real human support and guidance whenever you need it.",
+    followUps: ["What are the instructor conferences?", "How long are the sessions?", "How do I register?"],
+  },
+  {
+    pattern: /conference|instructor|live|session|mentor|support/i,
+    response: "The live conferences are one of HigherLand's most valued features. Throughout your 30-day journey, you join live sessions with expert instructors — these aren't pre-recorded videos. You can ask questions in real time, work through challenging concepts together, and get personalized guidance. It's the human connection that makes the difference between learning and truly understanding.",
+    followUps: ["How often are conferences held?", "What will I learn?", "How do I register?"],
+  },
+  {
+    pattern: /certif|certificate|credential|recognition|badge/i,
+    response: "Upon completing the 30-day program, you earn an official HigherLand AI Certification. It's backed by our partnership with Circula Competitions and endorsed by our curriculum partners. The certification validates that you've mastered AI fundamentals and are ready for advanced study or real-world application. It's your proof — and your passport to the next level.",
+    followUps: ["What comes after certification?", "Tell me about advanced programs", "How do I enroll?"],
+  },
+  {
+    pattern: /advanced|next|after certif|specializ|level up|go deeper/i,
+    response: "Once you're certified, the Advanced Programs open up — these are deeper specializations you can pursue at your own pace. We're developing tracks in AI Development, Machine Learning, AI for Business, and AI Ethics Leadership. Foundation is the gateway; the advanced programs are where you build real, deployable skills that transform careers.",
+    followUps: ["How do I get to the advanced programs?", "How do I register for Foundation?", "What partners power the curriculum?"],
+  },
+  {
+    pattern: /partner|google|udemy|udacity|circula|curriculum.*from|who.*made/i,
+    response: "HigherLand's curriculum is powered by the world's best AI educators. We partner with Google, Udemy, Udacity, and other leading platforms to bring you industry-standard content — then we organize and structure it into our unique 30-day path. The institute itself was developed in collaboration with Circula Competitions, ensuring academic rigour and real-world relevance.",
+    followUps: ["What will I learn from these partners?", "How long is the program?", "How do I sign up?"],
+  },
+  {
+    pattern: /register|enroll|sign up|join|how.*start|get started|apply/i,
+    response: "Registering takes just a few minutes! Click the 'Register Now' button anywhere on the site, or head straight to our enrollment form. You'll fill in your details, confirm your spot, and receive all the information you need to begin your 30-day journey. Don't wait — cohort sizes are limited to ensure every learner gets proper support.",
+    followUps: ["What happens after I register?", "How long is the program?", "What will I learn?"],
+  },
+  {
+    pattern: /cost|price|fee|pay|free|afford/i,
+    response: "For full pricing details, please visit our registration form or reach out to us directly — we offer flexible options to make HigherLand accessible. The form has everything you need to make an informed decision. What I can tell you is that the value of an AI certification in today's world far exceeds the investment.",
+    followUps: ["How do I register?", "What do I get for my investment?", "Tell me about the certification"],
+  },
+];
+
+const getResponse = (text: string): QA => {
+  const match = KNOWLEDGE.find(k => k.pattern.test(text));
+  if (match) return { response: match.response, followUps: match.followUps };
+  return {
+    response: "That's a great question — and honestly, the best way to get the full picture is to explore the sections on this page, or jump straight into registration where our team can answer any specifics. Is there something particular about the program, curriculum, or certification I can help clarify?",
+    followUps: ["Tell me about HigherLand", "What will I learn?", "How do I register?"],
+  };
+};
+
+const STARTER_PROMPTS = [
+  { label: "What is HigherLand?", icon: "?" },
+  { label: "Who is this program for?", icon: "?" },
+  { label: "Walk me through the journey", icon: "?" },
+  { label: "What will I learn?", icon: "?" },
+  { label: "How does the certification work?", icon: "?" },
+  { label: "Tell me about the partners", icon: "?" },
+  { label: "How do I register?", icon: "?" },
+];
+
+const AIAssistant = () => {
+  const [messages, setMessages] = useState<Message[]>([
+    { role: 'assistant', text: "Hi! I'm your HigherLand guide. I'm here to walk you through everything — the program, curriculum, certification, and more. What would you like to know?", id: 0, animate: true }
+  ]);
+  const [input, setInput] = useState("");
+  const [isTyping, setIsTyping] = useState(false);
+  const [followUps, setFollowUps] = useState<string[]>(["What is HigherLand?", "Who is this for?", "How do I register?"]);
+  const [lastAnimatedId, setLastAnimatedId] = useState(0);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLDivElement>(null);
+  const isInView = useInView(sectionRef, { once: true, margin: "-100px" });
+  const idCounter = useRef(1);
+
+  const scrollToBottom = useCallback(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, []);
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages, isTyping]);
+
+  const handleSend = useCallback((text: string) => {
+    if (!text.trim() || isTyping) return;
+    const userMsg: Message = { role: 'user', text, id: idCounter.current++, animate: false };
+    setMessages(prev => [...prev, userMsg]);
+    setInput("");
+    setFollowUps([]);
+    setIsTyping(true);
+
+    const delay = 900 + Math.random() * 600;
+    setTimeout(() => {
+      const { response, followUps: next } = getResponse(text);
+      const assistantMsg: Message = { role: 'assistant', text: response, id: idCounter.current++, animate: true };
+      setIsTyping(false);
+      setMessages(prev => [...prev, assistantMsg]);
+      setLastAnimatedId(assistantMsg.id);
+      setTimeout(() => setFollowUps(next), response.length * 18 + 200);
+    }, delay);
+  }, [isTyping]);
+
+  return (
+    <section id="assistant" ref={sectionRef} className="py-24 md:py-32 bg-background border-t border-border relative overflow-hidden">
+      {/* Ambient glow */}
+      <div className="absolute inset-0 pointer-events-none">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-primary/5 rounded-full blur-[120px]" />
+      </div>
+
+      <div className="container mx-auto px-4 md:px-6 relative z-10">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.7 }}
+          className="max-w-3xl mx-auto"
+        >
+          {/* Header */}
+          <div className="text-center mb-10">
+            <motion.div
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={isInView ? { scale: 1, opacity: 1 } : {}}
+              transition={{ duration: 0.5, delay: 0.1 }}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 text-primary text-sm font-medium mb-4"
+            >
+              <Sparkles className="w-4 h-4" />
+              Ask Anything
+            </motion.div>
+            <h2 className="text-3xl md:text-5xl font-bold mb-3 text-white">Your Personal Guide</h2>
+            <p className="text-muted-foreground text-lg">Have a question about HigherLand? I know everything about the program.</p>
           </div>
 
-          <div className="grid md:grid-cols-[1fr_300px] gap-6 bg-card border border-border rounded-2xl overflow-hidden shadow-2xl">
-            <div className="flex flex-col h-[600px]">
-              <div className="bg-muted px-6 py-4 border-b border-border flex items-center gap-3">
-                <div className="w-3 h-3 rounded-full bg-primary animate-pulse"></div>
-                <span className="font-semibold text-white">HigherLand Guide</span>
+          {/* Chat window */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={isInView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.6, delay: 0.2 }}
+            className="rounded-2xl overflow-hidden border border-border shadow-[0_0_60px_rgba(201,168,76,0.08)] bg-card"
+          >
+            {/* Chat header bar */}
+            <div className="flex items-center gap-3 px-5 py-4 border-b border-border bg-background/60 backdrop-blur-sm">
+              <div className="relative flex-shrink-0">
+                <div className="w-9 h-9 rounded-full bg-gradient-to-br from-primary/80 to-[#F0C040]/60 flex items-center justify-center">
+                  <Bot className="w-5 h-5 text-black" />
+                </div>
+                <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-background" />
               </div>
-              
-              <div ref={scrollRef} className="flex-grow p-6 overflow-y-auto space-y-6">
-                <AnimatePresence initial={false}>
-                  {messages.map((msg, i) => (
-                    <motion.div
-                      key={i}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
-                    >
-                      <div className={`max-w-[80%] p-4 rounded-2xl text-sm md:text-base leading-relaxed ${
-                        msg.role === 'user' 
-                          ? 'bg-primary text-primary-foreground rounded-br-sm' 
-                          : 'bg-muted text-foreground border border-border rounded-bl-sm'
-                      }`}>
-                        {msg.text}
-                      </div>
-                    </motion.div>
-                  ))}
-                </AnimatePresence>
+              <div>
+                <p className="text-sm font-semibold text-white leading-none">HigherLand Guide</p>
+                <p className="text-xs text-emerald-400 mt-0.5">Online · Ready to help</p>
               </div>
-
-              <div className="p-4 bg-background border-t border-border">
-                <form 
-                  onSubmit={(e) => { e.preventDefault(); handleSend(input); }}
-                  className="flex gap-2"
-                >
-                  <Input 
-                    value={input}
-                    onChange={(e) => setInput(e.target.value)}
-                    placeholder="Type your question..."
-                    className="flex-grow bg-card border-border focus-visible:ring-primary h-12"
-                  />
-                  <Button type="submit" size="icon" className="h-12 w-12 bg-primary text-primary-foreground shrink-0">
-                    <Send className="h-5 w-5" />
-                  </Button>
-                </form>
-              </div>
-            </div>
-
-            <div className="border-l border-border bg-muted/30 p-6 hidden md:block">
-              <h4 className="text-sm font-semibold text-white mb-4 uppercase tracking-wider">Suggested Questions</h4>
-              <div className="space-y-3">
-                {prompts.map((prompt, i) => (
-                  <button
-                    key={i}
-                    onClick={() => handleSend(prompt)}
-                    className="w-full text-left text-sm p-3 rounded-lg border border-border bg-card hover:border-primary/50 hover:bg-primary/5 transition-colors text-muted-foreground hover:text-white"
-                  >
-                    {prompt}
-                  </button>
+              <div className="ml-auto flex gap-1.5">
+                {[0,1,2].map(i => (
+                  <div key={i} className={`w-3 h-3 rounded-full ${i===0?'bg-red-500/60':i===1?'bg-yellow-500/60':'bg-green-500/60'}`} />
                 ))}
               </div>
             </div>
-          </div>
-        </div>
+
+            {/* Messages */}
+            <div className="h-[420px] overflow-y-auto p-5 space-y-4 scroll-smooth" style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(201,168,76,0.2) transparent' }}>
+              <AnimatePresence initial={false}>
+                {messages.map((msg) => (
+                  <motion.div
+                    key={msg.id}
+                    initial={{ opacity: 0, y: 12, scale: 0.97 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    transition={{ duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] }}
+                    className={`flex items-end gap-2.5 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                  >
+                    {msg.role === 'assistant' && (
+                      <div className="w-7 h-7 rounded-full bg-gradient-to-br from-primary/80 to-[#F0C040]/60 flex items-center justify-center flex-shrink-0 mb-0.5">
+                        <Bot className="w-4 h-4 text-black" />
+                      </div>
+                    )}
+                    <div className={`max-w-[78%] px-4 py-3 rounded-2xl text-sm leading-relaxed ${
+                      msg.role === 'user'
+                        ? 'bg-primary text-black font-medium rounded-br-sm shadow-[0_2px_20px_rgba(201,168,76,0.25)]'
+                        : 'bg-muted/80 text-foreground border border-border/60 rounded-bl-sm'
+                    }`}>
+                      {msg.role === 'assistant' && msg.animate && msg.id === lastAnimatedId
+                        ? <TypewriterText text={msg.text} />
+                        : msg.text
+                      }
+                    </div>
+                    {msg.role === 'user' && (
+                      <div className="w-7 h-7 rounded-full bg-white/10 border border-border flex items-center justify-center flex-shrink-0 mb-0.5 text-xs text-muted-foreground font-bold">
+                        U
+                      </div>
+                    )}
+                  </motion.div>
+                ))}
+
+                {/* Typing indicator */}
+                {isTyping && (
+                  <motion.div
+                    key="typing"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 8 }}
+                    transition={{ duration: 0.25 }}
+                    className="flex items-end gap-2.5 justify-start"
+                  >
+                    <div className="w-7 h-7 rounded-full bg-gradient-to-br from-primary/80 to-[#F0C040]/60 flex items-center justify-center flex-shrink-0">
+                      <Bot className="w-4 h-4 text-black" />
+                    </div>
+                    <div className="bg-muted/80 border border-border/60 rounded-2xl rounded-bl-sm">
+                      <TypingDots />
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+              <div ref={messagesEndRef} />
+            </div>
+
+            {/* Follow-up chips */}
+            <AnimatePresence>
+              {followUps.length > 0 && !isTyping && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.3 }}
+                  className="px-4 pb-3 flex flex-wrap gap-2 border-t border-border/40 pt-3"
+                >
+                  {followUps.map((fu, i) => (
+                    <motion.button
+                      key={fu}
+                      initial={{ opacity: 0, scale: 0.9 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ delay: i * 0.07, duration: 0.25 }}
+                      onClick={() => handleSend(fu)}
+                      className="text-xs px-3 py-1.5 rounded-full border border-primary/30 bg-primary/5 text-primary hover:bg-primary/15 hover:border-primary/60 transition-all duration-200 font-medium"
+                    >
+                      {fu}
+                    </motion.button>
+                  ))}
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {/* Input */}
+            <div className="p-4 border-t border-border bg-background/40">
+              <form
+                onSubmit={(e) => { e.preventDefault(); handleSend(input); }}
+                className="flex gap-2"
+              >
+                <Input
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  placeholder="Ask me anything about HigherLand..."
+                  className="flex-grow bg-card/80 border-border/60 focus-visible:ring-primary/50 h-11 text-sm placeholder:text-muted-foreground/50"
+                  disabled={isTyping}
+                />
+                <Button
+                  type="submit"
+                  size="icon"
+                  disabled={isTyping || !input.trim()}
+                  className="h-11 w-11 bg-primary text-black hover:bg-primary/85 shrink-0 shadow-[0_0_20px_rgba(201,168,76,0.2)] disabled:opacity-40 transition-all"
+                >
+                  <Send className="h-4 w-4" />
+                </Button>
+              </form>
+            </div>
+          </motion.div>
+
+          {/* Starter prompt chips — visible on all sizes */}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={isInView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.5, delay: 0.4 }}
+            className="mt-5 flex flex-wrap gap-2 justify-center"
+          >
+            <p className="w-full text-center text-xs text-muted-foreground/60 mb-1 uppercase tracking-wider">Try asking</p>
+            {STARTER_PROMPTS.map((p, i) => (
+              <motion.button
+                key={p.label}
+                initial={{ opacity: 0, y: 6 }}
+                animate={isInView ? { opacity: 1, y: 0 } : {}}
+                transition={{ delay: 0.45 + i * 0.06, duration: 0.3 }}
+                onClick={() => handleSend(p.label)}
+                disabled={isTyping}
+                className="text-xs px-3.5 py-2 rounded-full border border-border bg-card hover:border-primary/40 hover:bg-primary/5 hover:text-primary transition-all duration-200 text-muted-foreground disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                {p.label}
+              </motion.button>
+            ))}
+          </motion.div>
+        </motion.div>
       </div>
     </section>
   );
